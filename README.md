@@ -1,0 +1,34 @@
+# my-awesome-skills
+
+An index of the [Claude Code](https://claude.com/claude-code) skills I've built. Each skill lives in its own repository; this repo just points to them.
+
+我自己做的 Claude Code skill 合集。每个 skill 都有自己独立的仓库，这里只做索引。
+
+| Skill | What it does | 说明 |
+|---|---|---|
+| [video-to-skill](https://github.com/javainthinking/video-to-skill) | Turns a tutorial video (local file or YouTube / Bilibili URL) into a reusable Claude skill: transcription, keyframes, aligned timeline, then a structured `SKILL.md`. | 把教程类视频拆解成可复用的 skill：语音转写 + 关键帧 + 图文对齐，提炼成 SKILL.md |
+| [seo-backlink-builder](https://github.com/javainthinking/seo-backlink-builder) | Builds free backlinks for an indie / SaaS site: competitor-mined link library, per-site evidence, browser submissions, ledger, daily rechecks and an HTML report. | 独立站免费外链：建外链库、逐站判断、浏览器提交、台账、每日回访、报表 |
+| [i18n-nextjs](https://github.com/javainthinking/i18n-nextjs) | Internationalization guide for Next.js App Router apps: translation files, locale routing, per-locale SEO metadata, hreflang, JSON-LD and multi-language sitemaps. | Next.js App Router 国际化：翻译文件、语言路由、多语言 SEO、hreflang、站点地图 |
+
+## Install
+
+Clone any skill into your Claude Code skills folder:
+
+```bash
+git clone https://github.com/javainthinking/<skill-name> ~/.claude/skills/<skill-name>
+```
+
+Or all of them:
+
+```bash
+for s in video-to-skill seo-backlink-builder i18n-nextjs; do
+  git clone https://github.com/javainthinking/$s ~/.claude/skills/$s
+done
+```
+
+Then restart Claude Code; each skill triggers automatically from its description, or call it with `/<skill-name>`.
+
+## Adding a new skill
+
+1. Create a repo for the skill (with `SKILL.md` at the root)
+2. Add a row to the table above and to the install loop
