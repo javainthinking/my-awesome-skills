@@ -9,6 +9,9 @@ An index of the [Claude Code](https://claude.com/claude-code) skills I've built.
 | [video-to-skill](https://github.com/javainthinking/video-to-skill) | Turns a tutorial video (local file or YouTube / Bilibili URL) into a reusable Claude skill: transcription, keyframes, aligned timeline, then a structured `SKILL.md`. | 把教程类视频拆解成可复用的 skill：语音转写 + 关键帧 + 图文对齐，提炼成 SKILL.md |
 | [seo-backlink-builder](https://github.com/javainthinking/seo-backlink-builder) | Builds free backlinks for an indie / SaaS site: competitor-mined link library, per-site evidence, browser submissions, ledger, daily rechecks and an HTML report. | 独立站免费外链：建外链库、逐站判断、浏览器提交、台账、每日回访、报表 |
 | [i18n-nextjs](https://github.com/javainthinking/i18n-nextjs) | Internationalization guide for Next.js App Router apps: translation files, locale routing, per-locale SEO metadata, hreflang, JSON-LD and multi-language sitemaps. | Next.js App Router 国际化：翻译文件、语言路由、多语言 SEO、hreflang、站点地图 |
+| [promo-film-studio](https://github.com/javainthinking/promo-film-studio) 🔒 private | Makes software / AI product promo films end to end from a one-line brief: research, story, script, HTML + GSAP animation, voice and music, automated QC and rework, with optional HyperFrames rendering and YouTube publishing. | 一句题目自动做软件/AI 产品宣传动画片：调研、故事、文案、代码动画、配音配乐、自动质检返工，可用 HyperFrames 出片并发布 YouTube |
+
+🔒 = private repository; the link only opens for accounts with access. 私有仓库，需有权限才能打开。
 
 ## Install
 
@@ -25,6 +28,8 @@ for s in video-to-skill seo-backlink-builder i18n-nextjs; do
   git clone https://github.com/javainthinking/$s ~/.claude/skills/$s
 done
 ```
+
+Private skills (🔒) are not in the loop above; clone them separately with an account that has access.
 
 Then restart Claude Code; each skill triggers automatically from its description, or call it with `/<skill-name>`.
 
