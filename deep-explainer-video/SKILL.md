@@ -101,8 +101,10 @@ $PY $S/probe.py $P/out/video.mp4
 Report the path, duration and size. Mention any fact that rests on the user's pasted analysis rather than the source.
 
 ### 8. Publish (only when asked)
-- Follow `references/publish.md` for 视频号 and 小红书 via ego-browser: titles, topics, location, 原创.
-- Always confirm before pressing 发表. The exception is when the user already said to publish and specified the options.
+- Follow `references/publish.md` for 视频号 and 小红书 via ego-browser: copy, upload, topics, location, 原创, publish and verify. It has working code for each step.
+- The user's default is 原创 on, no location. Confirm before pressing 发表, unless the user already said「发布」 after you offered those defaults.
+- Before handing off for a login, enlarge the ego window and bring the page to the front (publish.md §1). Otherwise the QR code does not render and the user sees no prompt.
+- Publish on whichever platform is still logged in first. Hand off for the other platform's QR login afterwards.
 
 ## Files
 - `scripts/`: setup, new_project, pick_photos, gen_portrait, tts, build_timeline, render, contact_sheet, probe
