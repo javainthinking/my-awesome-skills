@@ -12,8 +12,11 @@ An index of the [Claude Code](https://claude.com/claude-code) skills I've built.
 | [promo-film-studio](https://github.com/javainthinking/promo-film-studio) 🔒 private | Makes software / AI product promo films end to end from a one-line brief: research, story, script, HTML + GSAP animation, voice and music, automated QC and rework, with optional HyperFrames rendering and YouTube publishing. | 一句题目自动做软件/AI 产品宣传动画片：调研、故事、文案、代码动画、配音配乐、自动质检返工，可用 HyperFrames 出片并发布 YouTube |
 | [video-voiceover-editor](https://github.com/javainthinking/video-voiceover-editor) 🔒 private | Turns video footage (local file or YouTube URL) or a WeChat article into a narrated video: AI-written Chinese voiceover script, edge-tts speech and subtitles, Remotion compositing, in 16:9 or 4:5. | 视频口播剪辑：视频素材或公众号文章 → AI 口播文案、edge-tts 配音和字幕、Remotion 合成，支持 16:9 和 4:5 |
 | [prism-film](https://github.com/javainthinking/prism-film) 🔒 private | Makes product promo films in the Prism style: dark background, bright cards with light tracing their edges, hollow giant words, a logo drawn by light. 15 ready-made shot types in HTML + GSAP, rendered with HyperFrames, with music beat-matching and mixing. Includes a re-themed MemoryLake DAP example. | 棱光 Prism 风格产品宣传片：暗底、亮白卡片、光线描边、空心巨字、标志描光成形；15 种现成镜头，HyperFrames 渲染，配乐对拍混音；附 MemoryLake DAP 换主题示例 |
+| [deep-explainer-video](deep-explainer-video/) 📁 in this repo | Turns an article, report or ranking into a vertical (9:16) Chinese deep-analysis explainer: opinionated script, edge-tts male voice, HTML + GSAP data animation in the source's visual style, the source's charts, captions; the presenter is generated with codex from your own photos and appears only on the cover, opening and ending. Optional publishing to 视频号 / 小红书. | 文章/报告/榜单 → 竖版深度解读视频：观点脚本、edge-tts 男声、原文风格数据动画、原文图表、字幕；codex 用本人照片生成解说人像（仅封面/开头/结尾），结尾「关注AI局座」，可发布视频号/小红书 |
 
 🔒 = private repository; the link only opens for accounts with access. 私有仓库，需有权限才能打开。
+
+📁 = the skill lives in a folder of this repo instead of its own repository. 直接放在本仓库目录里。
 
 ## Install
 
@@ -32,6 +35,13 @@ done
 ```
 
 Private skills (🔒) are not in the loop above; clone them separately with an account that has access.
+
+Skills stored in this repo (📁) are copied from a clone of it:
+
+```bash
+git clone --depth 1 https://github.com/javainthinking/my-awesome-skills /tmp/my-awesome-skills
+cp -R /tmp/my-awesome-skills/deep-explainer-video ~/.claude/skills/
+```
 
 Then restart Claude Code; each skill triggers automatically from its description, or call it with `/<skill-name>`.
 

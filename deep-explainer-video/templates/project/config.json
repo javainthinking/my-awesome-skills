@@ -1,0 +1,10 @@
+{
+ "voice": "zh-CN-YunxiNeural",
+ "rate": "+8%",
+ "fps": 30,
+ "intro": 1.8,
+ "gap": 0.30,
+ "scene_gap": 0.75,
+ "tail": 3.5,
+ "output": "out/video.mp4"
+}

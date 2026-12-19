@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>深度解读</title>
+<script src="assets/gsap.min.js"></script>
+<script src="timeline.js"></script>
+<style>
+/* ===== THEME: restyle these per source (see references/style.md) ===== */
+:root{
+  --bg:#1a0c09; --bg2:#241310; --or:#ff6a1f; --or2:#ff9a5c; --amber:#ffc46b;
+  --cream:#f6efe6; --mute:#a8958a; --line:rgba(246,239,230,.14);
+  --sans:"PingFang SC","Hiragino Sans GB","STHeiti",sans-serif;
+  --serif:"Songti SC","STSong",Georgia,serif;
+  --num:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:var(--sans);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+#bg{position:absolute;inset:0;
+  background:
+   radial-gradient(900px 700px at 85% 8%, rgba(255,106,31,.16), transparent 70%),
+   radial-gradient(800px 900px at 10% 60%, rgba(255,106,31,.07), transparent 70%),
+   linear-gradient(180deg,#1d0e0b 0%, var(--bg) 60%, #160a08 100%);}
+#grid{position:absolute;inset:0;opacity:.35;
+  background-image:radial-gradient(rgba(246,239,230,.13) 1.4px, transparent 1.6px);background-size:36px 36px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 60%,transparent 100%);}
+/* header + progress (safe area: platform UI covers ~top 100px and bottom 300px) */
+#hdr{position:absolute;left:60px;right:60px;top:62px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:26px;letter-spacing:.12em;color:var(--mute);z-index:30}
+#hdr .tag{display:flex;align-items:center;gap:14px;color:var(--cream)}
+#hdr .tag i{width:14px;height:14px;background:var(--or);display:inline-block}
+#prog{position:absolute;left:60px;right:60px;top:118px;height:4px;background:rgba(246,239,230,.10);z-index:30;border-radius:2px;overflow:hidden}
+#prog b{display:block;height:100%;width:0;background:var(--or)}
+/* scenes: content lives between y≈330 and y≈1380; captions own 1400–1820 */
+.scene{position:absolute;inset:0;opacity:0}
+.mid>.abs,.mid>svg{margin-top:150px}
+.mid .title{margin-top:0}
+.kicker{position:absolute;left:60px;top:168px;font-size:30px;letter-spacing:.2em;color:var(--or);font-weight:600}
+.title{position:absolute;left:60px;right:60px;top:214px;font-family:var(--serif);font-weight:700;font-size:76px;line-height:1.12;color:var(--cream)}
+/* presenter (only in cover, hook and outro) */
+.host{position:absolute;opacity:0;z-index:5;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 10%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.host img{width:100%;height:100%;display:block}
+.host.big{width:780px;height:1170px;left:150px;top:760px}
+/* captions */
+#capbg{position:absolute;left:0;right:0;top:1400px;height:420px;z-index:20;
+  background:linear-gradient(180deg,transparent 0%,rgba(18,8,6,.78) 30%,rgba(18,8,6,.86) 70%,transparent 100%)}
+#cap{position:absolute;left:70px;right:70px;top:1470px;height:180px;z-index:21;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:52px;font-weight:600;line-height:1.38;letter-spacing:.02em;color:var(--cream);text-shadow:0 3px 14px rgba(0,0,0,.7)}
+#cap em{font-style:normal;color:var(--or2)}
+/* generic pieces */
+.card{background:rgba(246,239,230,.05);border:1.5px solid var(--line);border-radius:22px}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;border:1.5px solid rgba(255,106,31,.55);background:rgba(255,106,31,.10);font-size:32px;color:var(--cream);white-space:nowrap}
+.num{font-family:var(--num);font-weight:700}
+.orange{color:var(--or)} .mute{color:var(--mute)}
+.note{font-size:24px;color:var(--mute)}
+/* cover = first frame = platform cover */
+#cover{position:absolute;inset:0;z-index:40;background:#160907}
+#cover .img{position:absolute;left:-100px;top:430px;width:1280px;height:1920px;background:url(assets/cover_bg.png) center top/cover}
+#cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,#160907 0%,#160907 22%,rgba(22,9,7,.85) 30%,rgba(22,9,7,0) 42%,rgba(22,9,7,0) 80%,rgba(22,9,7,.8) 100%)}
+#cover .t1{position:absolute;left:62px;top:120px;font-size:34px;letter-spacing:.28em;color:var(--or);font-weight:600}
+#cover .t2{position:absolute;left:56px;top:172px;font-family:var(--serif);font-weight:900;font-size:128px;line-height:1.05;color:var(--cream);white-space:nowrap}
+#cover .t2 b{color:var(--or)}
+#cover .t3{position:absolute;left:62px;top:458px;font-size:62px;font-weight:700;color:var(--cream)}
+#cover .t3 span{background:var(--or);color:var(--bg);padding:2px 16px;border-radius:8px;margin-left:8px}
+#cover .key{position:absolute;left:50px;top:590px;width:980px;height:513px;border-radius:20px;overflow:hidden;transform:rotate(-1.8deg);
+  border:3px solid rgba(255,106,31,.85);box-shadow:0 0 0 10px rgba(255,106,31,.12),0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(255,106,31,.35)}
+#cover .key img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+#cover .badge{position:absolute;right:40px;top:560px;transform:rotate(6deg);background:var(--or);color:var(--bg);font-weight:800;font-size:34px;padding:12px 24px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#cover .t4{position:absolute;left:62px;bottom:110px;font-size:30px;letter-spacing:.18em;color:var(--cream);opacity:.85}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div id="grid"></div>
+  <div id="hdr"><div class="tag"><i></i>{{SHORT TOPIC TAG}}</div><div>深度解读</div></div>
+  <div id="prog"><b></b></div>
+
+  <div class="host big" id="host"><img src="assets/host_open.png"></div>
+
+  <!-- ============ HOOK ============ -->
+  <div class="scene" id="s_hook">
+    <div class="kicker">{{来源 · 日期}}</div>
+    <div class="abs num" id="hk_val" style="left:52px;top:236px;font-size:250px;line-height:1;color:var(--or)">$1.6T</div>
+    <div class="abs" id="hk_sub" style="left:62px;top:500px;font-size:46px;font-weight:600">{{这个数字是什么}}</div>
+    <div class="abs" id="hk_sig" style="left:62px;top:600px;display:flex;gap:18px"></div>
+  </div>
+
+  <!-- ============ SIGNAL 1 (copy this block per scene) ============ -->
+  <div class="scene mid" id="s_s1">
+    <div class="kicker">信号 01</div>
+    <div class="title">{{一句话观点}}</div>
+    <div class="abs card" id="s1_img" style="left:60px;top:340px;width:960px;height:503px;overflow:hidden;border-radius:24px">
+      <img src="assets/key_chart.png" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+    <div class="abs" id="s1_bars" style="left:60px;top:350px;width:960px;opacity:0"></div>
+  </div>
+
+  <!-- ============ OUTRO ============ -->
+  <div class="scene" id="s_outro">
+    <div class="kicker">我的结论</div>
+    <div class="title">{{N 句话}}</div>
+    <div class="abs" id="ou_quote" style="left:60px;top:350px;width:960px;font-family:var(--serif);font-weight:700;font-size:72px;line-height:1.35;opacity:0"></div>
+    <div class="abs" id="ou_ask" style="left:60px;top:220px;width:960px;opacity:0"></div>
+    <div class="abs" id="ou_follow" style="left:60px;top:200px;width:960px;opacity:0">
+      <div style="font-size:34px;letter-spacing:.3em;color:var(--or);font-weight:600">FOLLOW</div>
+      <div style="font-family:var(--serif);font-weight:900;font-size:116px;line-height:1.15;margin-top:6px">关注 <span class="orange">AI局座</span></div>
+      <svg width="960" height="110" viewBox="0 0 960 110" style="display:block;margin:6px 0 4px">
+        <path id="ou_ecgp" d="M0 60 H300 L330 60 L350 18 L375 100 L400 6 L425 84 L445 60 H600 L620 60 L635 36 L652 78 L668 60 H960" fill="none" stroke="var(--or)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="ou_dot" cx="0" cy="60" r="10" fill="var(--amber)"/>
+      </svg>
+      <div style="font-size:64px;font-weight:700;letter-spacing:.08em">把握最新<span class="orange">脉搏</span></div>
+      <div style="margin-top:40px">
+        <span id="ou_btn" style="position:relative;display:inline-flex;align-items:center;gap:12px;padding:20px 48px;border-radius:999px;background:var(--or);color:var(--bg);font-size:44px;font-weight:800">
+          <span id="ou_ring" style="position:absolute;inset:-6px;border-radius:999px;border:4px solid var(--or);opacity:0"></span>＋ 关注</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="capbg"></div>
+  <div id="cap"></div>
+
+  <!-- ============ COVER (frame 0 = platform cover) ============ -->
+  <div id="cover">
+    <div class="img"></div><div class="shade"></div>
+    <div class="t1">{{TOPIC · YEAR}}</div>
+    <div class="t2">{{主标题}}<br><b>{{最大数字}}</b></div>
+    <div class="t3">背后的<span>{{N 个信号}}</span></div>
+    <div class="key"><img src="assets/key_chart.png"></div>
+    <div class="badge">{{完整榜单}}</div>
+    <div class="t4">深度解读 · 数据来自{{来源}}</div>
+  </div>
+</div>
+
+<script>
+/* ================= ENGINE (keep) ================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (tag, css, html, parent) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const TLd = window.TL, SC = Object.fromEntries(TLd.scenes.map(s => [s.id, s]));
+// L(i)/LE(i): start/end of global line i.  SL(scene,k)/SLE(scene,k): k-th line of a scene (robust to script edits).
+const L = i => TLd.lines[i].start, LE = i => TLd.lines[i].end;
+const _ln = (id, k) => { const l = TLd.lines.find(x => x.scene === id && x.k === k); if (!l) throw new Error(`no line ${id}[${k}]`); return l; };
+const SL = (id, k) => _ln(id, k).start, SLE = (id, k) => _ln(id, k).end;
+const LAST = TLd.lines.length - 1;
+const tl = gsap.timeline({ paused: true }); const E = "power3.out";
+
+// scene fade in/out with kicker + title
+const sceneIn = id => { const s = SC[id]; tl.fromTo("#s_" + id, {opacity:0}, {opacity:1, duration:.5}, s.start);
+  tl.fromTo("#s_" + id + " .kicker", {y:20, opacity:0}, {y:0, opacity:1, duration:.6, ease:E}, s.start + .1);
+  tl.fromTo("#s_" + id + " .title", {y:40, opacity:0}, {y:0, opacity:1, duration:.7, ease:E}, s.start + .2);
+  if (id !== TLd.scenes[TLd.scenes.length - 1].id) tl.to("#s_" + id, {opacity:0, duration:.45}, s.end - .45); };
+// presenter visible a..b with gentle drift
+const hostSpan = (sel, a, b) => { tl.fromTo(sel, {opacity:0, y:60}, {opacity:1, y:0, duration:.8, ease:E}, a);
+  tl.to(sel, {y:-12, duration:Math.max(.5, (b - a) - 1.3), ease:"sine.inOut"}, a + .8); tl.to(sel, {opacity:0, duration:.45}, b - .45); };
+// swap one block for another at time t
+const swap = (out, inn, t) => { tl.to(out, {opacity:0, duration:.4}, t - .3); tl.fromTo(inn, {opacity:0, y:30}, {opacity:1, y:0, duration:.6, ease:E}, t); };
+// count a number up inside sel; fmt(v) -> string
+const countUp = (sel, to, t, fmt = v => Math.round(v).toLocaleString("en-US"), dur = 1.8) => { const o = {v:0};
+  tl.to(o, {v:to, duration:dur, ease:"power2.out", onUpdate:() => { $(sel).textContent = fmt(o.v); }}, t); };
+// horizontal bar list: rows [[label, value, highlight?]] into container; grows at t
+const hbars = (sel, rows, t, {max, unit = "", w = 560} = {}) => { const box = $(sel), m = max || Math.max(...rows.map(r => r[1]));
+  rows.forEach(([n, v, hl], i) => { const r = el("div", "position:relative;height:84px;display:flex;align-items:center;opacity:0",
+    `<span style="width:320px;font-size:32px;font-weight:600">${n}</span><span style="position:relative;flex:1;height:44px"><b style="position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:${hl ? 'var(--or)' : 'rgba(255,106,31,.45)'}"></b><span class="num" style="position:absolute;top:0;left:0;font-size:40px">${v}${unit}</span></span>`, box);
+    const bw = v / m * w; tl.to(r, {opacity:1, duration:.3}, t + i * .1);
+    tl.to(r.querySelector("b"), {width:bw, duration:.8, ease:E}, t + .2 + i * .1); tl.to(r.querySelector(".num"), {left:bw + 16, duration:.8, ease:E}, t + .2 + i * .1); }); };
+
+/* ================= CONTENT (rewrite per video) ================= */
+// HOOK: big number + promise chips
+["信号一", "信号二", "信号三"].forEach((t, i) => el("div", "padding:14px 22px;border-radius:14px;border:1.5px solid rgba(255,106,31,.5);background:rgba(255,106,31,.10);font-size:30px;opacity:0",
+  `<span class="num orange">0${i + 1}</span> ${t}`, $("#hk_sig")).className = "hk_s");
+tl.to("#cover", {opacity:0, duration:.6, ease:"power2.in"}, 1.3);
+tl.fromTo("#prog b", {width:"0%"}, {width:"100%", duration:TLd.DUR, ease:"none"}, 0);
+hostSpan("#host", SC.hook.start + 1.4, SC.hook.end);
+sceneIn("hook");
+tl.fromTo("#hk_val", {opacity:0, scale:.85, transformOrigin:"0% 50%"}, {opacity:1, scale:1, duration:.9, ease:"back.out(1.6)"}, SL("hook", 0) - .1);
+tl.fromTo("#hk_sub", {opacity:0, y:20}, {opacity:1, y:0, duration:.6}, SL("hook", 0) + .6);
+tl.fromTo(".hk_s", {opacity:0, y:30}, {opacity:1, y:0, duration:.5, stagger:.18, ease:E}, SL("hook", 2) + 1.2);
+
+// SIGNAL 1: source chart, then our own animated chart
+sceneIn("s1");
+tl.fromTo("#s1_img", {opacity:0, y:40}, {opacity:1, y:0, duration:.8, ease:E}, SL("s1", 1));
+tl.fromTo("#s1_img img", {scale:1}, {scale:1.1, duration:SLE("s1", 1) - SL("s1", 1) + 1, ease:"none"}, SL("s1", 1));
+tl.to("#s1_img", {opacity:0, duration:.4}, SL("s1", 2) - .3);
+tl.to("#s1_bars", {opacity:1, duration:.3}, SL("s1", 2));
+hbars("#s1_bars", [["类别 A", 23, 1], ["类别 B", 22], ["类别 C", 20], ["类别 D", 9]], SL("s1", 2) + .2);
+
+// OUTRO: quote -> ask -> follow card (last line)
+hostSpan("#host", SC.outro.start, SC.outro.end + 1);
+sceneIn("outro");
+$("#ou_quote").innerHTML = `数据是一面<span class="orange">后视镜</span>，<br>也照出了<br>前面的路。`;
+$("#ou_ask").innerHTML = `<div style="font-family:var(--serif);font-weight:700;font-size:74px;line-height:1.3">你怎么看？</div><div style="margin-top:34px"><span class="chip" style="font-size:36px;background:var(--or);color:var(--bg);font-weight:700">评论区聊聊</span></div>`;
+tl.fromTo("#ou_quote", {opacity:0, y:30}, {opacity:1, y:0, duration:.7, ease:E}, SL("outro", 0));
+tl.to(["#ou_quote", "#s_outro .kicker", "#s_outro .title"], {opacity:0, duration:.4}, SL("outro", 1) - .3);
+tl.fromTo("#ou_ask", {opacity:0, y:30}, {opacity:1, y:0, duration:.7, ease:E}, SL("outro", 1));
+tl.to("#ou_ask", {opacity:0, duration:.4}, L(LAST) - .35);
+tl.fromTo("#ou_follow", {opacity:0, y:40}, {opacity:1, y:0, duration:.7, ease:E}, L(LAST) - .1);
+(() => { const p = $("#ou_ecgp"), len = p.getTotalLength(); p.style.strokeDasharray = len; const o = {p:0};
+  tl.fromTo(o, {p:0}, {p:1, duration:1.8, ease:"power1.inOut", onUpdate:() => { p.style.strokeDashoffset = len * (1 - o.p);
+    const pt = p.getPointAtLength(len * o.p); $("#ou_dot").setAttribute("cx", pt.x); $("#ou_dot").setAttribute("cy", pt.y); }}, L(LAST) + .2); })();
+tl.fromTo("#ou_btn", {scale:.6, opacity:0}, {scale:1, opacity:1, duration:.6, ease:"back.out(2)"}, L(LAST) + .8);
+[0, 1.1, 2.2].forEach(k => tl.fromTo("#ou_ring", {opacity:.9, scale:1}, {opacity:0, scale:1.35, duration:1, ease:"power1.out"}, L(LAST) + 1.4 + k));
+
+/* ================= CAPTIONS (keep; edit HILITE) ================= */
+// words/numbers to colour in captions: numbers+units, plus key names from the script
+const HILITE = ["OpenAI"];
+const CAPS = [];
+TLd.lines.forEach(ln => {
+  const parts = ln.text.split(/(?<=[，。：；？！、])/).map(s => s.trim()).filter(Boolean); const segs = []; let cur = "";
+  parts.forEach(p => { if ((cur + p).replace(/[，。：；？！]/g, "").length > 26 && cur) { segs.push(cur); cur = p; } else cur += p; });
+  if (cur) segs.push(cur);
+  const total = segs.reduce((a, s) => a + s.length, 0); let t = ln.start; const D = ln.end - ln.start;
+  segs.forEach((s, i) => { const d = D * s.length / total; CAPS.push({t0:t, t1:i == segs.length - 1 ? ln.end + .25 : t + d, text:s.replace(/[，。；、]$/, "")}); t += d; });
+});
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const HRE = new RegExp(`(\\$?[\\d.,]+\\s*%?(?:万亿|亿|万|倍)?(?:美元|元)?|[一二三四五六七八九十]成${HILITE.length ? "|" + HILITE.map(esc).join("|") : ""})`, "g");
+let capIdx = -2;
+function setCap(t) { let k = -1; for (let i = 0; i < CAPS.length; i++) if (t >= CAPS[i].t0 && t < CAPS[i].t1) { k = i; break; }
+  if (k !== capIdx) { capIdx = k; $("#cap").innerHTML = k < 0 ? "" : "<span>" + CAPS[k].text.replace(HRE, "<em>$1</em>") + "</span>"; } }
+
+/* ================= SEEK API (keep) ================= */
+window.DUR = TLd.DUR;
+window.seek = t => { tl.time(t, false); setCap(t); };
+window.seek(0);
+window.__ready = true;
+</script>
+</body>
+</html>

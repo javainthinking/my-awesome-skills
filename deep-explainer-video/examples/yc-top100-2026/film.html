@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>YC Top 100 2026 · 深度解读</title>
+<script src="assets/gsap.min.js"></script>
+<script src="timeline.js"></script>
+<style>
+:root{
+  --bg:#1a0c09; --bg2:#241310; --or:#ff6a1f; --or2:#ff9a5c; --amber:#ffc46b;
+  --cream:#f6efe6; --mute:#a8958a; --line:rgba(246,239,230,.14);
+  --sans:"PingFang SC","Hiragino Sans GB","STHeiti",sans-serif;
+  --serif:"Songti SC","STSong",Georgia,serif;
+  --num:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:var(--sans);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+/* background */
+#bg{position:absolute;inset:0;
+  background:
+   radial-gradient(900px 700px at 85% 8%, rgba(255,106,31,.16), transparent 70%),
+   radial-gradient(800px 900px at 10% 60%, rgba(255,106,31,.07), transparent 70%),
+   linear-gradient(180deg,#1d0e0b 0%, #1a0c09 60%, #160a08 100%);}
+#grid{position:absolute;inset:0;opacity:.35;
+  background-image:radial-gradient(rgba(246,239,230,.13) 1.4px, transparent 1.6px);
+  background-size:36px 36px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 60%,transparent 100%);}
+/* header */
+#hdr{position:absolute;left:60px;right:60px;top:62px;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:26px;letter-spacing:.12em;color:var(--mute);z-index:30}
+#hdr .tag{display:flex;align-items:center;gap:14px;color:var(--cream)}
+#hdr .tag i{width:14px;height:14px;background:var(--or);display:inline-block}
+#prog{position:absolute;left:60px;right:60px;top:118px;height:4px;background:rgba(246,239,230,.10);z-index:30;border-radius:2px;overflow:hidden}
+#prog b{display:block;height:100%;width:0;background:var(--or)}
+/* scene titles */
+.scene{position:absolute;inset:0;opacity:0}
+.mid>.abs,.mid>svg{margin-top:150px}
+.mid .title{margin-top:0}
+.kicker{position:absolute;left:60px;top:168px;font-size:30px;letter-spacing:.2em;color:var(--or);font-weight:600}
+.title{position:absolute;left:60px;right:60px;top:214px;font-family:var(--serif);font-weight:700;font-size:76px;line-height:1.12;color:var(--cream)}
+/* host */
+.host{position:absolute;opacity:0;z-index:5;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 10%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.host img{width:100%;height:100%;display:block}
+.host.big{width:780px;height:1170px;left:150px;top:760px}
+.host.side{width:600px;height:900px;left:520px;top:1030px}
+/* captions */
+#capbg{position:absolute;left:0;right:0;top:1400px;height:420px;z-index:20;
+  background:linear-gradient(180deg,transparent 0%,rgba(18,8,6,.78) 30%,rgba(18,8,6,.86) 70%,transparent 100%)}
+#cap{position:absolute;left:70px;right:70px;top:1470px;height:180px;z-index:21;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:52px;font-weight:600;line-height:1.38;letter-spacing:.02em;color:var(--cream);text-shadow:0 3px 14px rgba(0,0,0,.7)}
+#cap em{font-style:normal;color:var(--or2)}
+/* generic */
+.card{background:rgba(246,239,230,.05);border:1.5px solid var(--line);border-radius:22px}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;border:1.5px solid rgba(255,106,31,.55);background:rgba(255,106,31,.10);font-size:32px;color:var(--cream);white-space:nowrap}
+.num{font-family:var(--num);font-weight:700}
+.orange{color:var(--or)}
+.mute{color:var(--mute)}
+/* cover */
+#cover{position:absolute;inset:0;z-index:40;background:#160907}
+#cover .img{position:absolute;left:-100px;top:430px;width:1280px;height:1920px;background:url(assets/cover_bg.png) center top/cover}
+#cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,#160907 0%,#160907 22%,rgba(22,9,7,.85) 30%,rgba(22,9,7,0) 42%,rgba(22,9,7,0) 80%,rgba(22,9,7,.8) 100%)}
+#cover .t1{position:absolute;left:62px;top:120px;font-size:34px;letter-spacing:.28em;color:var(--or);font-weight:600}
+#cover .t2{position:absolute;left:56px;top:172px;font-family:var(--serif);font-weight:900;font-size:128px;line-height:1.05;color:var(--cream);white-space:nowrap}
+#cover .t2 b{color:var(--or)}
+#cover .t3{position:absolute;left:62px;top:458px;font-size:62px;font-weight:700;color:var(--cream)}
+#cover .t3 span{background:var(--or);color:#1a0c09;padding:2px 16px;border-radius:8px;margin-left:8px}
+#cover .list{position:absolute;left:50px;top:590px;width:980px;height:513px;border-radius:20px;overflow:hidden;transform:rotate(-1.8deg);
+  border:3px solid rgba(255,106,31,.85);box-shadow:0 0 0 10px rgba(255,106,31,.12),0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(255,106,31,.35)}
+#cover .list img{width:100%;height:100%;display:block}
+#cover .badge{position:absolute;right:40px;top:560px;transform:rotate(6deg);background:var(--or);color:#1a0c09;font-weight:800;font-size:34px;padding:12px 24px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#cover .t4{position:absolute;left:62px;bottom:110px;font-size:30px;letter-spacing:.18em;color:var(--cream);opacity:.85}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div id="grid"></div>
+  <div id="hdr"><div class="tag"><i></i>YC TOP 100 · 2026</div><div>深度解读</div></div>
+  <div id="prog"><b></b></div>
+
+  <!-- hosts -->
+  <div class="host big" id="h_open_big"><img src="assets/host_open.png"></div>
+
+  <!-- ============ HOOK ============ -->
+  <div class="scene" id="s_hook">
+    <div class="kicker">YC 年度百强榜 · 2026.12.16 发布</div>
+    <div class="abs" style="left:52px;top:236px;font-family:var(--num);font-weight:700;font-size:250px;line-height:1;color:var(--or)" id="hk_val">$1.6T</div>
+    <div class="abs" style="left:62px;top:500px;font-size:46px;font-weight:600" id="hk_sub">100 家未上市 YC 公司 · 合计估值</div>
+    <div class="abs" style="left:62px;top:600px;display:flex;gap:18px" id="hk_sig"></div>
+  </div>
+
+  <!-- ============ RULES ============ -->
+  <div class="scene mid" id="s_rules">
+    <div class="kicker">先看规则</div>
+    <div class="title">这份榜单怎么排？</div>
+    <div class="abs card" id="ru_wall" style="left:60px;top:340px;width:960px;height:503px;overflow:hidden;padding:0;border-radius:24px">
+      <img src="assets/yc_top100-logo-wall-updated.png" style="width:100%;height:100%;object-fit:cover;display:block" id="ru_wallimg">
+    </div>
+    <div class="abs" style="left:60px;top:880px;display:flex;gap:16px;flex-wrap:wrap;width:960px" id="ru_chips">
+      <span class="chip">只收未上市</span><span class="chip">按最近一轮估值</span><span class="chip">2024.01 – 2026.11</span>
+    </div>
+    <div class="abs" style="left:60px;top:870px;width:960px;opacity:0" id="ru_span">
+      <div style="display:flex;justify-content:space-between;font-family:var(--num);font-size:40px;font-weight:700"><span>S09</span><span class="orange">16 年</span><span>S25</span></div>
+      <div style="position:relative;height:10px;margin-top:14px;background:rgba(246,239,230,.12);border-radius:5px"><b id="ru_bar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--or);border-radius:5px"></b></div>
+      <div style="display:flex;justify-content:space-between;font-size:26px;margin-top:12px" class="mute"><span>2009 夏季批次</span><span>2025 夏季批次</span></div>
+    </div>
+    <div class="abs" style="left:60px;top:860px;opacity:0;display:flex;align-items:baseline;gap:20px" id="ru_jobs">
+      <span class="num orange" style="font-size:120px" id="ru_jobsn">57,000+</span><span style="font-size:42px;font-weight:600">个工作岗位</span>
+    </div>
+  </div>
+
+  <!-- ============ POWER ============ -->
+  <div class="scene mid" id="s_power">
+    <div class="kicker">信号 01</div>
+    <div class="title">极端的幂律分布</div>
+    <div class="abs" id="pw_list" style="left:60px;top:350px;width:960px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,120px);column-gap:24px"></div>
+    <div class="abs" id="pw_stack" style="left:60px;top:380px;width:960px;opacity:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px">
+        <span style="font-size:34px" class="mute">榜单总估值</span><span class="num" style="font-size:54px">&gt; $1.6T</span>
+      </div>
+      <div style="position:relative;height:150px;border-radius:18px;overflow:hidden;background:rgba(246,239,230,.08)">
+        <div id="pw_b1" class="abs" style="left:0;top:0;bottom:0;width:0;background:var(--or)"></div>
+        <div id="pw_b2" class="abs" style="top:0;bottom:0;width:0;background:var(--amber)"></div>
+        <div id="pw_b3" class="abs" style="top:0;bottom:0;width:0;background:rgba(246,239,230,.22)"></div>
+      </div>
+      <div style="position:relative;height:150px;margin-top:22px">
+        <div id="pw_l1" class="abs" style="left:0;top:0"><div class="num orange" style="font-size:68px">$852B</div><div style="font-size:32px">OpenAI</div></div>
+        <div id="pw_l2" class="abs" style="left:540px;top:0"><div class="num" style="font-size:52px;color:var(--amber)">$159B</div><div style="font-size:32px">Stripe</div></div>
+        <div id="pw_l3" class="abs" style="right:0;top:0;text-align:right"><div class="num" style="font-size:52px">≈ 4 成</div><div style="font-size:32px" class="mute">其余 98 家</div></div>
+      </div>
+      <div id="pw_brace" style="position:relative;height:110px;opacity:0">
+        <div style="position:absolute;left:0;width:605px;top:0;height:26px;border:4px solid var(--or);border-top:none;border-radius:0 0 14px 14px"></div>
+        <div class="abs" style="left:0;width:605px;top:38px;text-align:center;font-size:48px;font-weight:700">前 2 名 ≈ <span class="orange">6 成</span></div>
+      </div>
+      <div style="font-size:24px;margin-top:6px" class="mute">注：单家估值据公开报道，非 YC 官方披露</div>
+    </div>
+    <div class="abs" id="pw_dots" style="left:60px;top:380px;width:960px;opacity:0"></div>
+  </div>
+
+  <!-- ============ BATCH ============ -->
+  <div class="scene mid" id="s_batch">
+    <div class="kicker">信号 02</div>
+    <div class="title">两个波峰</div>
+    <svg class="abs" id="bt_svg" style="left:0;top:330px" width="1080" height="740" viewBox="0 330 1080 740"></svg>
+  </div>
+
+  <!-- ============ SPEED ============ -->
+  <div class="scene mid" id="s_speed">
+    <div class="kicker">信号 03</div>
+    <div class="title">成长速度在急剧压缩</div>
+    <div class="abs" id="sp_grid" style="left:60px;top:360px;width:560px;height:560px"></div>
+    <div class="abs" id="sp_lab" style="left:660px;top:380px;width:380px"></div>
+    <div class="abs" id="sp_ladder" style="left:60px;top:350px;width:960px;height:700px;opacity:0"></div>
+    <div class="abs" id="sp_hof" style="left:640px;top:370px;width:400px;opacity:0"></div>
+  </div>
+
+  <!-- ============ SECTOR ============ -->
+  <div class="scene mid" id="s_sector">
+    <div class="kicker">信号 04</div>
+    <div class="title">不只是软件公司的摇篮</div>
+    <div class="abs" id="se_bars" style="left:60px;top:350px;width:960px"></div>
+    <div class="abs" id="se_cards" style="left:60px;top:380px;width:960px;display:flex;gap:28px;opacity:0"></div>
+    <div class="abs" id="se_flow" style="left:60px;top:800px;width:960px;opacity:0"></div>
+  </div>
+
+  <!-- ============ GEO ============ -->
+  <div class="scene mid" id="s_geo">
+    <div class="kicker">信号 05</div>
+    <div class="title">远程没有分散硅谷</div>
+    <div class="abs" id="ge_map" style="left:0;top:0;width:1080px;height:1100px"></div>
+  </div>
+
+  <!-- ============ CAVEAT ============ -->
+  <div class="scene mid" id="s_caveat">
+    <div class="kicker">泼一盆冷水</div>
+    <div class="title">估值 ≠ 成功</div>
+    <div class="abs" id="cv_eq" style="left:60px;top:360px;width:960px;opacity:0">
+      <div class="num" style="font-size:64px;line-height:1.25"><span class="orange">$1.6T</span> ÷ 57,000 岗位</div>
+      <div style="font-size:60px;font-weight:700;margin-top:10px">≈ <span class="num orange" style="font-size:96px">$2,800万</span> / 岗位</div>
+    </div>
+    <div class="abs" id="cv_time" style="left:60px;top:380px;width:960px;opacity:0"></div>
+    <div class="abs" id="cv_rev" style="left:60px;top:390px;width:960px;opacity:0;display:flex;gap:24px"></div>
+  </div>
+
+  <!-- ============ OUTRO ============ -->
+  <div class="scene" id="s_outro">
+    <div class="kicker">我的结论</div>
+    <div class="title">三句话</div>
+    <div class="abs" id="ou_list" style="left:60px;top:350px;width:960px"></div>
+    <div class="abs" id="ou_quote" style="left:60px;top:360px;width:960px;opacity:0;font-family:var(--serif);font-weight:700;font-size:72px;line-height:1.35"></div>
+    <div class="abs" id="ou_ask" style="left:60px;top:360px;width:960px;opacity:0"></div>
+    <div class="abs" id="ou_follow" style="left:60px;top:200px;width:960px;opacity:0">
+      <div style="font-size:34px;letter-spacing:.3em;color:var(--or);font-weight:600">FOLLOW</div>
+      <div style="font-family:var(--serif);font-weight:900;font-size:116px;line-height:1.15;margin-top:6px">关注 <span class="orange">AI局座</span></div>
+      <svg id="ou_ecg" width="960" height="110" viewBox="0 0 960 110" style="display:block;margin:6px 0 4px">
+        <path id="ou_ecgp" d="M0 60 H300 L330 60 L350 18 L375 100 L400 6 L425 84 L445 60 H600 L620 60 L635 36 L652 78 L668 60 H960" fill="none" stroke="#ff6a1f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="ou_dot" cx="0" cy="60" r="10" fill="#ffc46b"/>
+      </svg>
+      <div style="font-size:64px;font-weight:700;letter-spacing:.08em">把握最新<span class="orange">脉搏</span></div>
+      <div style="margin-top:40px;display:flex;align-items:center;gap:26px">
+        <span id="ou_btn" style="position:relative;display:inline-flex;align-items:center;gap:12px;padding:20px 48px;border-radius:999px;background:var(--or);color:#1a0c09;font-size:44px;font-weight:800">
+          <span id="ou_ring" style="position:absolute;inset:-6px;border-radius:999px;border:4px solid var(--or);opacity:0"></span>＋ 关注</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="capbg"></div>
+  <div id="cap"></div>
+
+  <!-- ============ COVER (first frame) ============ -->
+  <div id="cover">
+    <div class="img"></div><div class="shade"></div>
+    <div class="t1">YC TOP 100 · 2026</div>
+    <div class="t2">YC 百强榜<br><b>1.6 万亿</b>美元</div>
+    <div class="t3">背后的<span>5 个信号</span></div>
+    <div class="list"><img src="assets/yc_top100-names-ranked-updated.png"></div>
+    <div class="badge">完整榜单</div>
+    <div class="t4">深度解读 · 数据来自 YC 官方</div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, css, html, parent) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const TLd = window.TL, L = i => TLd.lines[i].start, LE = i => TLd.lines[i].end;
+const SC = Object.fromEntries(TLd.scenes.map(s => [s.id, s]));
+const tl = gsap.timeline({ paused: true });
+const E = "power3.out";
+
+/* ---------- build DOM pieces ---------- */
+// hook signals
+["幂律","波峰","速度","硬科技","集中"].forEach((t,i)=>el("div",`padding:14px 22px;border-radius:14px;border:1.5px solid rgba(255,106,31,.5);background:rgba(255,106,31,.10);font-size:30px;opacity:0`,`<span class="num orange">0${i+1}</span> ${t}`,$("#hk_sig")).className="hk_s");
+
+// power top10
+const TOP10 = [["OpenAI","AI 大模型"],["Stripe","在线支付"],["Kalshi","预测市场"],["Whatnot","直播电商"],["Rippling","HR 软件"],["Deel","HR 软件"],["Helion Energy","核聚变"],["Supabase","开发者数据库"],["Stoke Space","可复用火箭"],["Replit","AI 编程"]];
+TOP10.forEach(([n,t],i)=>{
+  const r = el("div",`display:flex;align-items:center;gap:20px;opacity:0;border-bottom:1.5px solid var(--line)`,
+   `<span class="num" style="width:74px;font-size:${i<3?60:46}px;color:${i<3?'var(--or)':'var(--mute)'}">${i+1}</span>
+    <span style="display:flex;flex-direction:column"><span style="font-size:${i<3?44:38}px;font-weight:700">${n}</span><span style="font-size:26px" class="mute">${t}</span></span>`,$("#pw_list"));
+  r.className="pw_r";
+});
+// dot field (power law view)
+(()=>{const box=$("#pw_dots");
+  el("div","font-size:40px;font-weight:700;margin-bottom:24px",`大量下注 · <span class="orange">极少数</span>决定全部回报`,box);
+  const g=el("div","position:relative;height:560px",null,box);
+  el("div",`position:absolute;left:30px;top:40px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a4a,var(--or));box-shadow:0 0 80px rgba(255,106,31,.5)`,`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#1a0c09">OpenAI</div>`,g).className="pw_big";
+  el("div",`position:absolute;left:360px;top:200px;width:130px;height:130px;border-radius:50%;background:var(--amber)`,`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#1a0c09">Stripe</div>`,g).className="pw_big";
+  for(let i=0;i<98;i++){const c=i%14,r=Math.floor(i/14);el("div",`position:absolute;left:${520+c*30}px;top:${70+r*40}px;width:18px;height:18px;border-radius:50%;background:rgba(246,239,230,.35);opacity:0`,null,g).className="pw_d";}
+  el("div","position:absolute;left:520px;top:370px;font-size:30px",`<span class="mute">其余 98 家 · 合计约 4 成</span>`,g).className="pw_dl";
+})();
+
+// batch chart (svg)
+const BATCH=[["S09",1],["W12",2],["S12",1],["W13",1],["W14",1],["S14",2],["S15",1],["W16",5],["S16",1],["W17",4],["S17",3],["W18",4],["S18",2],["W19",5],["S19",5],["W20",4],["S20",5],["W21",9],["S21",5],["W22",5],["S22",3],["W23",7],["S23",8],["W24",6],["S24",5],["W25",2],["P25",2],["S25",1]];
+(()=>{const svg=$("#bt_svg"),NS="http://www.w3.org/2000/svg";const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  const X0=78,STEP=33.6,BW=24,BASE=960,UNIT=48;
+  for(let v=0;v<=10;v+=2){mk("line",{x1:60,x2:1030,y1:BASE-v*UNIT,y2:BASE-v*UNIT,stroke:"rgba(246,239,230,.10)","stroke-width":2});}
+  // ChatGPT marker between S22(20) and W23(21)
+  const xg=X0+20.5*STEP+BW/2+5; const gl=mk("g",{id:"bt_gpt",opacity:0});
+  mk("line",{x1:xg,x2:xg,y1:BASE+4,y2:470,stroke:"#ffc46b","stroke-width":3,"stroke-dasharray":"8 8"},gl);
+  mk("text",{x:xg-12,y:440,fill:"#ffc46b","font-size":28,"text-anchor":"end","font-weight":700},gl).textContent="ChatGPT 发布 2022.11";
+  BATCH.forEach(([b,v],i)=>{const x=X0+i*STEP;const g=mk("g",{class:"bt_g","data-i":i});
+    const r=mk("rect",{x,y:BASE,width:BW,height:0,rx:4,fill:"#ff6a1f",class:"bt_r"},g);r.dataset.h=v*UNIT;
+    const t=mk("text",{x:x+BW/2,y:BASE-v*UNIT-12,fill:"#f6efe6","font-size":24,"text-anchor":"middle","font-family":"Georgia","font-weight":700,opacity:0,class:"bt_v"},g);t.textContent=v;
+    const lb=mk("text",{x:x+BW/2+7,y:BASE+18,fill:"#a8958a","font-size":19,"text-anchor":"end",transform:`rotate(-60 ${x+BW/2+7} ${BASE+18})`},g);lb.textContent=b;});
+  // callouts
+  const c1=mk("g",{id:"bt_c1",opacity:0});const x21=X0+17*STEP+BW/2;
+  mk("text",{x:x21,y:BASE-9*UNIT-62,fill:"#ff6a1f","font-size":36,"text-anchor":"middle","font-weight":700},c1).textContent="2021 冬 · 9 家";
+  const z=mk("g",{id:"bt_zirp",opacity:0});
+  mk("rect",{x:x21-120,y:BASE-9*UNIT-150,width:240,height:52,rx:26,fill:"rgba(255,106,31,.15)",stroke:"rgba(255,106,31,.6)","stroke-width":2},z);
+  mk("text",{x:x21,y:BASE-9*UNIT-114,fill:"#f6efe6","font-size":28,"text-anchor":"middle"},z).textContent="零利率 · 钱最多";
+  const c2=mk("g",{id:"bt_c2",opacity:0});const xa=X0+21*STEP,xb=X0+22*STEP+BW;
+  mk("path",{d:`M${xa} ${BASE-8*UNIT-60} v-16 H${xb} v16`,fill:"none",stroke:"#ffc46b","stroke-width":4},c2);
+  mk("text",{x:(xa+xb)/2+60,y:BASE-8*UNIT-90,fill:"#ffc46b","font-size":36,"text-anchor":"middle","font-weight":700},c2).textContent="2023 · 15 家";
+  const c3=mk("g",{id:"bt_c3",opacity:0});
+  mk("text",{x:1030,y:395,fill:"#f6efe6","font-size":30,"text-anchor":"end"},c3).textContent="第一代 AI 原生公司";
+})();
+
+// speed grid
+(()=>{const g=$("#sp_grid");for(let i=0;i<100;i++){const c=i%10,r=Math.floor(i/10);
+  const d=el("div",`position:absolute;left:${c*56}px;top:${r*56}px;width:40px;height:40px;border-radius:50%;background:rgba(246,239,230,.16);opacity:0`,null,g);d.className="sp_d";d.dataset.i=i;}
+  const lab=$("#sp_lab");
+  el("div","opacity:0",`<div class="num orange" style="font-size:150px;line-height:1">39</div><div style="font-size:36px;font-weight:600">家 · 近 5 年入营</div>`,lab).className="sp_l1";
+  el("div","opacity:0;margin-top:44px",`<div class="num" style="font-size:110px;line-height:1;color:var(--amber)">15</div><div style="font-size:34px;font-weight:600">家估值已 ≥ $1B</div>`,lab).className="sp_l2";
+  // ladder
+  const ld=$("#sp_ladder");
+  el("div","position:absolute;left:125px;top:20px;bottom:40px;width:6px;background:rgba(246,239,230,.15);border-radius:3px",null,ld);
+  [[1,"#1"],[21,"#21"],[50,"#50"],[100,"#100"]].forEach(([r,t])=>{const y=20+(r-1)/99*620;el("div",`position:absolute;left:0;top:${y-20}px;font-family:Georgia;font-weight:700;font-size:32px;color:${r==21?'var(--or)':'var(--mute)'}`,t,ld);});
+  el("div",`position:absolute;left:111px;top:${20+620-17}px;width:34px;height:34px;border-radius:50%;background:var(--or);box-shadow:0 0 30px rgba(255,106,31,.8)`,null,ld).id="sp_mk";
+  el("div",`position:absolute;left:175px;top:${20+620-40}px;opacity:0`,`<div style="font-size:48px;font-weight:700">AfterQuery</div><div style="font-size:32px" class="mute">2025 年入营 → 第 <span class="num orange" style="font-size:44px">21</span> 名</div>`,ld).id="sp_mkl";
+  el("div","position:absolute;left:600px;top:300px;opacity:0",`<div class="card" style="padding:28px 34px"><div style="font-size:32px" class="mute">2025 年批次已上榜</div><div style="font-size:60px;font-weight:700"><span class="num orange" style="font-size:96px">5</span> 家</div></div>`,ld).id="sp_25";
+  // hall of fame
+  const h=$("#sp_hof");
+  el("div","",`<div class="card" style="padding:26px 30px;border-color:rgba(255,196,107,.6)"><div style="font-size:30px;color:var(--amber);letter-spacing:.1em">YC 名人堂</div><div style="font-size:40px;font-weight:700;margin-top:8px">已上市 / 被收购</div><div style="font-size:28px;margin-top:8px" class="mute">不计入这张榜</div></div>`,h);
+  el("div","margin-top:36px;display:flex;flex-direction:column;gap:16px;opacity:0",`<span class="chip">速度是真的</span><span class="chip" style="border-color:rgba(246,239,230,.4);background:rgba(246,239,230,.06)">幸存者效应也是真的</span>`,h).id="sp_two";
+})();
+
+// sectors
+const ICON={ATOM:`<circle cx="60" cy="60" r="7" fill="#ffc46b"/><ellipse cx="60" cy="60" rx="48" ry="18"/><ellipse cx="60" cy="60" rx="48" ry="18" transform="rotate(60 60 60)"/><ellipse cx="60" cy="60" rx="48" ry="18" transform="rotate(-60 60 60)"/>`,ROCKET:`<path d="M60 10 C78 28 82 58 76 88 H44 C38 58 42 28 60 10 Z"/><circle cx="60" cy="48" r="9"/><path d="M44 70 L30 96 H45 M76 70 L90 96 H75 M52 94 L60 112 L68 94"/>`};
+const SECT=[["AI 与开发者工具",23,"s"],["企业软件",22,"s"],["金融科技与保险",20,"s"],["航天与国防",9,"h"],["医疗与生物",9,"h"],["工业与硬件",7,"h"],["消费、电商与教育",7,"c"],["能源与气候",3,"h"]];
+(()=>{const b=$("#se_bars");SECT.forEach(([n,v,k],i)=>{
+  const r=el("div",`position:relative;height:80px;display:flex;align-items:center;opacity:0`,
+   `<span style="width:330px;font-size:32px;font-weight:600">${n}</span><span style="position:relative;flex:1;height:44px"><b class="se_b" data-v="${v}" data-k="${k}" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--or);border-radius:6px"></b><span class="num se_n" style="position:absolute;top:0;font-size:40px;left:0">${v}</span></span>`,b);r.className="se_r";});
+  el("div","position:relative;margin-top:22px;display:flex;gap:18px;opacity:0",`<span class="chip">软件类 65 家</span><span class="chip" style="border-color:var(--amber);background:rgba(255,196,107,.14)">更重的赛道 28 家 ≈ 3 成</span>`,b).id="se_sum";
+  const c=$("#se_cards");
+  [["#7","Helion Energy","核聚变发电","ATOM"],["#9","Stoke Space","可复用火箭","ROCKET"]].forEach(([r,n,t,d])=>{
+    el("div","flex:1;padding:34px 34px;",`<div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="num orange" style="font-size:84px;line-height:1">${r}</span><svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#ffc46b" stroke-width="4" stroke-linejoin="round">${ICON[d]}</svg></div><div style="font-size:46px;font-weight:700;margin-top:18px">${n}</div><div style="font-size:32px;margin-top:6px" class="mute">${t}</div>`,c).className="card se_c";});
+  const f=$("#se_flow");
+  f.innerHTML=`<div style="display:flex;align-items:center;gap:20px;font-size:38px;font-weight:700"><span class="card" style="padding:22px 26px">写软件的门槛 <span class="orange">↓</span></span><span class="orange" style="font-size:56px">→</span><span class="card" style="padding:22px 26px;border-color:rgba(255,196,107,.6)">资本与人才 → <span style="color:var(--amber)">硬科技</span></span></div>`;
+})();
+
+// geo bubbles
+const GEO=[["旧金山",54,330,600,true],["纽约",16,740,470,true],["伦敦",4,800,720],["洛杉矶",3,650,830],["西雅图",3,880,850],["安娜堡",2,950,600]];
+(()=>{const m=$("#ge_map");GEO.forEach(([n,v,x,y,big])=>{const r=Math.round(30*Math.sqrt(v));
+  el("div",`position:absolute;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+   background:${big?'radial-gradient(circle at 35% 30%,rgba(255,138,74,.95),rgba(255,106,31,.85))':'rgba(246,239,230,.10)'};border:2px solid ${big?'transparent':'rgba(246,239,230,.3)'};color:${big?'#1a0c09':'var(--cream)'};opacity:0`,
+   `<span style="font-size:${big?Math.min(58,r/2.6):24}px;font-weight:700;line-height:1.1">${n}</span><span class="num" style="font-size:${big?Math.min(110,r/1.6):26}px;line-height:1">${v}</span>`,m).className="ge_b";});
+  el("div","position:absolute;left:60px;top:860px;opacity:0",`<span class="chip" style="font-size:36px;background:var(--or);color:#1a0c09;border-color:var(--or);font-weight:700">两城合计 70 家</span>`,m).id="ge_70";
+  el("div","position:absolute;left:60px;top:960px;width:960px;opacity:0",`<div style="font-size:36px;font-weight:700;margin-bottom:16px">美国以外 <span class="num orange" style="font-size:52px">12</span> 家 · <span class="num orange" style="font-size:52px">7</span> 个国家</div><div style="display:flex;flex-wrap:wrap;gap:12px">${["英国 4","加拿大 3","新加坡 1","瑞典 1","印度 1","埃及 1","墨西哥 1"].map(t=>`<span class="chip" style="font-size:28px;padding:10px 20px">${t}</span>`).join("")}</div>`,m).id="ge_out";
+})();
+
+// caveat
+(()=>{const t=$("#cv_time");
+  t.innerHTML=`<div style="font-size:40px;font-weight:700;margin-bottom:30px">估值来自不同时间点</div>
+  <div style="position:relative;height:150px"><div style="position:absolute;left:0;right:0;top:70px;height:6px;background:rgba(246,239,230,.2);border-radius:3px"></div>
+  <div style="position:absolute;left:0;top:96px;font-family:Georgia;font-size:30px" class="mute">2024.01</div><div style="position:absolute;right:0;top:96px;font-family:Georgia;font-size:30px" class="mute">2026.11</div>
+  <div class="cv_p" style="position:absolute;left:90px;top:0;padding:10px 20px;border-radius:12px;background:rgba(246,239,230,.12);font-size:28px">一轮估值</div>
+  <div class="cv_p" style="position:absolute;left:700px;top:0;padding:10px 20px;border-radius:12px;background:var(--or);color:#1a0c09;font-weight:700;font-size:28px">一轮估值</div>
+  <div class="cv_p" style="position:absolute;left:430px;top:4px;font-size:56px;font-weight:700;color:var(--amber)">≠</div></div>`;
+  const r=$("#cv_rev");
+  r.innerHTML=`<div class="card" style="flex:1;padding:30px"><div style="font-size:30px" class="mute">这张榜按</div><div style="font-size:64px;font-weight:700" class="orange">估值</div></div>
+  <div class="card" style="flex:1;padding:30px;border-style:dashed"><div style="font-size:30px" class="mute">如果按</div><div style="font-size:64px;font-weight:700">收入</div><div style="font-size:28px;margin-top:4px" class="mute">排名会很不一样</div></div>`;
+})();
+
+// outro
+(()=>{const l=$("#ou_list");[["价值","高度集中在极少数头部"],["速度","AI 压缩了 0 → 10 亿美元"],["方向","AI × 硬科技的交叉处"]].forEach(([k,v],i)=>{
+  el("div","display:flex;align-items:center;gap:26px;padding:22px 0;border-bottom:1.5px solid var(--line);opacity:0",`<span class="num orange" style="font-size:72px;width:70px">${i+1}</span><span><span style="font-size:30px;letter-spacing:.2em" class="mute">${k}</span><br><span style="font-size:46px;font-weight:700">${v}</span></span>`,l).className="ou_i";});
+  $("#ou_quote").style.top="220px";$("#ou_ask").style.top="220px";$("#ou_quote").innerHTML=`榜单是一面<span class="orange">后视镜</span>，<br>但它照出了<br>前面的路。`;
+  $("#ou_ask").innerHTML=`<div style="font-family:var(--serif);font-weight:700;font-size:74px;line-height:1.3">下一个冲进<span class="orange">前十</span>的<br>会是谁？</div><div style="margin-top:34px"><span class="chip" style="font-size:36px;background:var(--or);color:#1a0c09;font-weight:700">评论区聊聊</span></div>`;
+})();
+
+/* ---------- captions ---------- */
+const CAPS=[];
+TLd.lines.forEach(ln=>{
+  const parts=ln.text.split(/(?<=[，。：；？！、])/).map(s=>s.trim()).filter(Boolean);
+  const segs=[];let cur="";
+  parts.forEach(p=>{ if((cur+p).replace(/[，。：；？！]/g,"").length>26 && cur){segs.push(cur);cur=p;} else cur+=p; });
+  if(cur)segs.push(cur);
+  const total=segs.reduce((a,s)=>a+s.length,0);let t=ln.start;const D=ln.end-ln.start;
+  segs.forEach((s,i)=>{const d=D*s.length/total;CAPS.push({t0:t,t1:i==segs.length-1?ln.end+0.25:t+d,text:s.replace(/[，。；、]$/,"")});t+=d;});
+});
+const hi = s => s.replace(/(\$?[\d.,]+\s*(?:万亿|亿|万)?(?:美元)?|[一二三四五六七八九十]成|OpenAI|Stripe|Kalshi|AfterQuery|Helion|Stoke Space|ChatGPT)/g,"<em>$1</em>");
+let capIdx=-2;
+function setCap(t){let k=-1;for(let i=0;i<CAPS.length;i++){if(t>=CAPS[i].t0&&t<CAPS[i].t1){k=i;break;}}
+  if(k!==capIdx){capIdx=k;$("#cap").innerHTML=k<0?"":"<span>"+hi(CAPS[k].text)+"</span>";}}
+
+/* ---------- timeline ---------- */
+const sceneIn=(id,host)=>{const s=SC[id];tl.fromTo("#s_"+id,{opacity:0},{opacity:1,duration:.5},s.start);tl.fromTo("#s_"+id+" .kicker",{y:20,opacity:0},{y:0,opacity:1,duration:.6,ease:E},s.start+.1);tl.fromTo("#s_"+id+" .title",{y:40,opacity:0},{y:0,opacity:1,duration:.7,ease:E},s.start+.2);if(id!=="outro")tl.to("#s_"+id,{opacity:0,duration:.45},s.end-.45);};
+const hostSpan=(sel,a,b,from)=>{tl.fromTo(sel,{opacity:0,y:from||60},{opacity:1,y:0,duration:.8,ease:E},a);tl.to(sel,{y:-12,duration:(b-a)-1.3,ease:"sine.inOut"},a+.8);tl.to(sel,{opacity:0,duration:.45},b-.45);};
+
+// cover -> hook
+tl.to("#cover",{opacity:0,duration:.6,ease:"power2.in"},1.3);
+// hosts
+hostSpan("#h_open_big",SC.hook.start+1.4,SC.hook.end);
+hostSpan("#h_open_big",SC.outro.start,SC.outro.end+1);
+// progress
+tl.fromTo("#prog b",{width:"0%"},{width:"100%",duration:TLd.DUR,ease:"none"},0);
+
+// HOOK
+sceneIn("hook");
+tl.fromTo("#hk_val",{opacity:0,scale:.85,transformOrigin:"0% 50%"},{opacity:1,scale:1,duration:.9,ease:"back.out(1.6)"},L(0)-.1);
+tl.fromTo("#hk_sub",{opacity:0,y:20},{opacity:1,y:0,duration:.6},L(0)+.6);
+tl.fromTo(".hk_s",{opacity:0,y:30},{opacity:1,y:0,duration:.5,stagger:.18,ease:E},L(2)+1.6);
+// hide hook host while cover visible
+// RULES
+sceneIn("rules");
+tl.fromTo("#ru_wall",{opacity:0,y:40},{opacity:1,y:0,duration:.8,ease:E},SC.rules.start+.3);
+tl.fromTo("#ru_wallimg",{scale:1.0},{scale:1.12,duration:SC.rules.end-SC.rules.start,ease:"none"},SC.rules.start);
+tl.fromTo("#ru_chips .chip",{opacity:0,y:20},{opacity:1,y:0,stagger:.5,duration:.5},L(3)+1.2);
+tl.to("#ru_chips",{opacity:0,duration:.4},L(4)-.3);
+tl.to("#ru_span",{opacity:1,duration:.5},L(4));
+tl.fromTo("#ru_bar",{width:"0%"},{width:"100%",duration:2.4,ease:"power2.inOut"},L(4)+.3);
+tl.to("#ru_span",{opacity:0,duration:.4},L(5)-.3);
+tl.to("#ru_jobs",{opacity:1,duration:.5},L(5));
+(()=>{const o={v:0};tl.to(o,{v:57000,duration:1.8,ease:"power2.out",onUpdate:()=>{$("#ru_jobsn").textContent=Math.round(o.v).toLocaleString("en-US")+(o.v>56999?"+":"");}},L(5)+.2);})();
+
+// POWER
+sceneIn("power");
+tl.fromTo(".pw_r",{opacity:0,x:-30},{opacity:1,x:0,duration:.45,stagger:.12,ease:E},L(6)+.4);
+tl.to(".pw_r:nth-child(n+4)",{opacity:.35,duration:.4},L(7)+.2);
+tl.to("#pw_list",{opacity:0,duration:.4},L(8)-.35);
+tl.to("#pw_stack",{opacity:1,duration:.4},L(8));
+const W=960, w1=W*852/1600, w2=W*159/1600;
+tl.to("#pw_b1",{width:w1,duration:1.4,ease:"power2.out"},L(8)+.3);
+tl.set("#pw_b2",{left:w1},0);tl.to("#pw_b2",{width:w2,duration:1,ease:"power2.out"},L(8)+2.6);
+tl.set("#pw_b3",{left:w1+w2},0);tl.to("#pw_b3",{width:W-w1-w2,duration:1,ease:"power2.out"},L(8)+4.4);
+tl.fromTo("#pw_l1",{opacity:0},{opacity:1,duration:.4},L(8)+.8);
+tl.fromTo("#pw_l2",{opacity:0},{opacity:1,duration:.4},L(8)+3);
+tl.fromTo("#pw_l3",{opacity:0},{opacity:1,duration:.4},L(9)+2.4);
+tl.to("#pw_brace",{opacity:1,duration:.5},L(9)+.3);
+tl.to("#pw_stack",{opacity:0,duration:.4},L(10)-.3);
+tl.to("#pw_dots",{opacity:1,duration:.4},L(10));
+tl.fromTo(".pw_big",{scale:0},{scale:1,duration:.7,stagger:.25,ease:"back.out(1.5)"},L(10)+.2);
+tl.fromTo(".pw_d",{opacity:0},{opacity:1,duration:.2,stagger:.012},L(10)+.8);
+
+// BATCH
+sceneIn("batch");
+document.querySelectorAll(".bt_r").forEach((r,i)=>{const h=+r.dataset.h;tl.fromTo(r,{attr:{y:960,height:0}},{attr:{y:960-h,height:h},duration:.6,ease:E},L(11)+.3+i*.05);});
+tl.fromTo(".bt_v",{opacity:0},{opacity:1,duration:.3,stagger:.05},L(11)+.7);
+const dimExcept=(keep,at)=>{document.querySelectorAll(".bt_g").forEach(g=>{tl.to(g,{opacity:keep.includes(+g.dataset.i)?1:.28,duration:.4},at);});};
+dimExcept([17],L(12));tl.to("#bt_c1",{opacity:1,duration:.4},L(12)+.2);
+tl.to("#bt_zirp",{opacity:1,duration:.4},L(13)+.2);
+tl.to(["#bt_c1","#bt_zirp"],{opacity:0,duration:.3},L(14)-.2);
+dimExcept([21,22],L(14));tl.to("#bt_gpt",{opacity:1,duration:.4},L(14)+.2);tl.to("#bt_c2",{opacity:1,duration:.4},L(14)+.6);
+tl.to("#bt_c3",{opacity:1,duration:.4},L(15)+.4);
+
+// SPEED
+sceneIn("speed");
+tl.fromTo(".sp_d",{opacity:0,scale:.3},{opacity:1,scale:1,duration:.3,stagger:.008},L(16)+.2);
+const dots=[...document.querySelectorAll(".sp_d")];
+const recent=dots.slice(61), uni=recent.slice(-15);
+tl.to(recent,{background:"#ff6a1f",duration:.2,stagger:.02},L(17)+.3);
+tl.to(".sp_l1",{opacity:1,duration:.4},L(17)+.4);
+tl.to(uni,{boxShadow:"0 0 0 5px #ffc46b",background:"#ffc46b",duration:.2,stagger:.03},LE(17)-2.6);
+tl.to(".sp_l2",{opacity:1,duration:.4},LE(17)-2.6);
+tl.to(["#sp_grid","#sp_lab"],{opacity:0,duration:.4},L(18)-.3);
+tl.to("#sp_ladder",{opacity:1,duration:.4},L(18));
+tl.to("#sp_25",{opacity:1,duration:.4},L(18)+.4);
+tl.to("#sp_mk",{top:20+20/99*620-17,duration:2,ease:"power3.inOut"},L(18)+2.6);
+tl.to("#sp_mkl",{opacity:1,duration:.4},L(18)+.8);tl.to("#sp_mkl",{top:20+20/99*620-40,duration:2,ease:"power3.inOut"},L(18)+2.6);
+tl.to("#sp_ladder",{opacity:0,duration:.4},L(19)-.3);
+tl.to("#sp_grid",{opacity:1,duration:.4},L(19));
+tl.to(recent,{background:"rgba(255,106,31,.55)",boxShadow:"0 0 0 0px #ffc46b",duration:.3},L(19));
+const old=dots.slice(0,12);
+tl.to(old,{y:-140,opacity:0,duration:1,stagger:.06,ease:"power2.in"},L(19)+1.6);
+tl.to("#sp_hof",{opacity:1,duration:.5},L(19)+1.2);
+tl.to("#sp_two",{opacity:1,duration:.5},L(20)+.3);
+
+// SECTOR
+sceneIn("sector");
+tl.fromTo(".se_r",{opacity:0},{opacity:1,duration:.3,stagger:.1},L(21)+.3);
+document.querySelectorAll(".se_b").forEach((b,i)=>{const w=+b.dataset.v/23*520;tl.to(b,{width:w,duration:.8,ease:E},L(21)+.5+i*.1);tl.to(b.nextElementSibling,{left:w+16,duration:.8,ease:E},L(21)+.5+i*.1);});
+document.querySelectorAll(".se_b").forEach(b=>{const k=b.dataset.k;tl.to(b,{background:k=="h"?"#ffc46b":k=="s"?"rgba(255,106,31,.45)":"rgba(246,239,230,.25)",duration:.5},L(23)+.3);});
+tl.to("#se_sum",{opacity:1,duration:.5},L(23)+1);
+tl.to("#se_bars",{opacity:0,duration:.4},L(24)-.3);
+tl.to("#se_cards",{opacity:1,duration:.3},L(24));
+tl.fromTo(".se_c",{opacity:0,y:40},{opacity:1,y:0,duration:.6,stagger:.9,ease:E},L(24)+.2);
+tl.fromTo("#se_flow",{opacity:0,y:30},{opacity:1,y:0,duration:.6},L(25)+.3);
+
+// GEO
+sceneIn("geo");
+tl.fromTo(".ge_b",{opacity:0,scale:.2},{opacity:1,scale:1,duration:.7,stagger:.15,ease:"back.out(1.4)"},L(26)+1.2);
+tl.fromTo("#ge_70",{opacity:0,y:20},{opacity:1,y:0,duration:.5},L(27)+3.2);
+tl.to(".ge_b",{y:-40,duration:.6},L(28)-.2);tl.to("#ge_70",{y:-40,duration:.6},L(28)-.2);
+tl.fromTo("#ge_out",{opacity:0,y:30},{opacity:1,y:-40,duration:.6},L(28));
+
+// CAVEAT
+sceneIn("caveat");
+tl.to("#cv_eq",{opacity:1,duration:.5},L(30));
+tl.to("#cv_eq",{opacity:0,duration:.4},L(31)-.3);
+tl.to("#cv_time",{opacity:1,duration:.4},L(31));
+tl.fromTo(".cv_p",{opacity:0,y:-20},{opacity:1,y:0,duration:.4,stagger:.6},L(31)+1.4);
+tl.to("#cv_time",{opacity:0,duration:.4},L(32)-.3);
+tl.to("#cv_rev",{opacity:1,duration:.5},L(32)+.2);
+
+// OUTRO
+sceneIn("outro");
+tl.fromTo(".ou_i",{opacity:0,x:-30},{opacity:1,x:0,duration:.5,ease:E},L(34)-.1);
+tl.fromTo(".ou_i:nth-child(2)",{opacity:0,x:-30},{opacity:1,x:0,duration:.5,ease:E},L(35)-.1);
+tl.fromTo(".ou_i:nth-child(3)",{opacity:0,x:-30},{opacity:1,x:0,duration:.5,ease:E},L(36)-.1);
+tl.to("#ou_list",{opacity:0,duration:.4},L(37)-.3);tl.to(["#s_outro .kicker","#s_outro .title"],{opacity:0,duration:.4},L(37)-.3);
+tl.fromTo("#ou_quote",{opacity:0,y:30},{opacity:1,y:0,duration:.7,ease:E},L(37));
+tl.to("#ou_quote",{opacity:0,duration:.4},L(38)-.3);
+tl.fromTo("#ou_ask",{opacity:0,y:30},{opacity:1,y:0,duration:.7,ease:E},L(38));
+tl.to("#ou_ask",{opacity:0,duration:.4},L(39)-.35);
+tl.fromTo("#ou_follow",{opacity:0,y:40},{opacity:1,y:0,duration:.7,ease:E},L(39)-.1);
+(()=>{const pth=document.querySelector("#ou_ecgp"),len=pth.getTotalLength();pth.style.strokeDasharray=len;
+ const o={p:0};tl.fromTo(o,{p:0},{p:1,duration:1.8,ease:"power1.inOut",onUpdate:()=>{pth.style.strokeDashoffset=len*(1-o.p);const pt=pth.getPointAtLength(len*o.p);const d=document.querySelector("#ou_dot");d.setAttribute("cx",pt.x);d.setAttribute("cy",pt.y);}},L(39)+.2);})();
+tl.fromTo("#ou_btn",{scale:.6,opacity:0},{scale:1,opacity:1,duration:.6,ease:"back.out(2)"},L(39)+.8);
+[0,1.1,2.2].forEach(k=>tl.fromTo("#ou_ring",{opacity:.9,scale:1},{opacity:0,scale:1.35,duration:1,ease:"power1.out"},L(39)+1.4+k));
+
+/* ---------- seek API ---------- */
+window.DUR=TLd.DUR;
+window.seek=t=>{tl.time(t,false);setCap(t);};
+window.seek(0);
+window.__ready=true;
+</script>
+</body>
+</html>
